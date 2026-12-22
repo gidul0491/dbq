@@ -18,6 +18,7 @@ dbq show [별칭]                          # 별칭 정보를 JSON으로 (비밀
 dbq remove <별칭>                        # 별칭 지우기 (승인)
 dbq version                              # 설치된 버전과 새 버전 확인
 dbq update                               # 새 버전으로 업데이트
+dbq help                                 # 전체 명령 도움말
 ```
 
 ## 버전 확인
