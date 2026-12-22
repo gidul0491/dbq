@@ -60,6 +60,7 @@ dbq set-auth <별칭> < 접속정보.json      # host·port·user·password를 �
 dbq remove <별칭>                        # 별칭 지우기, 지우기 전 dbq.json은 backup/_dbq_json/에 (승인)
 dbq version                              # 설치된 버전과 새 버전 확인
 dbq update                               # 새 버전으로 업데이트
+dbq help                                 # 전체 명령 도움말 (-h, --help 도 같음)
 ```
 
 - 별칭 목록은 별칭마다 항목을 한 줄에 하나씩 보여 주고 빈 항목은 뺀다. 프로그램에서 읽을 때는 `dbq show`(JSON)를 쓴다.

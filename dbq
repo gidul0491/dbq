@@ -17,7 +17,25 @@ const EDITABLE = ['type', 'database', 'projects', 'desc'];
 const PORTS = { mysql: 3306, postgres: 5432, mssql: 1433 }; // 등록 가능한 종류
 const SUPPORTED = ['mysql', 'postgres', 'mssql']; // 조회 가능한 종류
 // 첫 인자가 이 이름이면 조회가 아니라 명령으로 보므로 별칭으로 쓸 수 없다
-const COMMANDS = ['version', 'update', 'set', 'new', 'show', 'show-secret', 'set-auth', 'remove'];
+const COMMANDS = ['version', 'update', 'set', 'new', 'show', 'show-secret', 'set-auth', 'remove', 'help'];
+const USAGE = `사용법:
+  dbq                                      별칭 목록 (현재 프로젝트를 쓰는 별칭에 *)
+  dbq <별칭> "<SQL>"                        조회 (SELECT·SHOW·DESC·EXPLAIN·WITH 한 문장, 읽기 전용 트랜잭션, 최대 ${MAX_ROWS}행)
+  dbq <별칭> "<SQL>" --out <파일>           결과를 화면 대신 파일(TSV)로 저장, 행 수 제한 없음
+  dbq new <별칭> <${Object.keys(PORTS).join('|')}> [database] [설명]
+                                           새 DB 양식 추가 (접속정보는 빈칸)
+  dbq set <별칭> projects +<프로젝트>        이 별칭을 쓰는 프로젝트 추가 (-<프로젝트>는 제거, <a,b>는 목록 전체를 바꿈)
+  dbq set <별칭> <type|database|desc> <값>  수정, 빈 값("")이면 삭제
+  dbq set-auth <별칭> < 접속정보.json        host·port·user·password를 표준 입력 JSON으로 바꾸기 (승인)
+                                           예: {"host":"1.2.3.4","port":5432,"user":"reader","password":"..."}
+  dbq show [별칭]                           별칭 정보를 JSON으로 (비밀번호는 있는지만)
+  dbq show-secret <별칭>                    비밀번호까지 보기 (승인)
+  dbq remove <별칭>                         별칭 지우기, 지우기 전 dbq.json은 backup/_dbq_json/에 (승인)
+  dbq version                              설치된 버전과 새 버전 확인
+  dbq update                               새 버전으로 업데이트
+  dbq help                                 이 도움말
+
+접속정보 파일: ${FILE}`;
 // 접속정보는 대화·명령줄에 남지 않도록 set-auth의 표준 입력(JSON)으로만 받는다
 const AUTH_FIELDS = ['host', 'port', 'user', 'password'];
 // AI가 사용자 몰래 접속정보를 바꾸거나 비밀번호를 보거나 별칭을 지우지 않도록, 이 명령들은 Claude Code 설정에
@@ -41,6 +59,7 @@ main();
 
 function main() {
   const [command, ...commandArgs] = args;
+  if (command === 'help' || command === '-h' || command === '--help') return console.log(USAGE);
   if (command === 'version' || command === 'update') return cmdVersion(command);
   all = readConfig();
   switch (command) {
@@ -57,7 +76,7 @@ function main() {
 
 // ---------- 조회 ----------
 async function cmdQuery(alias, rawSql) {
-  if (!rawSql) fail('사용법: dbq <별칭> "<SQL>" [--out <파일>]');
+  if (!rawSql) fail(USAGE);
   const sql = rawSql.trim().replace(/;\s*$/, '');
   rejectNonReadSql(sql);
   const { type = 'mysql', desc, projects, ...conn } = findAlias(alias);
